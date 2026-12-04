@@ -59,6 +59,42 @@ class BoardStore:
             connection.execute('''
                 CREATE INDEX IF NOT EXISTS activations_by_session ON activations (session_id, sequence)
             ''')
+            connection.execute('''
+                CREATE TABLE IF NOT EXISTS guide_plans (
+                    plan_id TEXT PRIMARY KEY,
+                    session_id TEXT NOT NULL,
+                    current_request_id TEXT NOT NULL,
+                    target_approval_id TEXT NOT NULL,
+                    target_snapshot TEXT NOT NULL,
+                    swap_request_id TEXT,
+                    swap_result TEXT,
+                    UNIQUE (plan_id)
+                )
+            ''')
+            connection.execute('''
+                CREATE TABLE IF NOT EXISTS guide_slips (
+                    slip_id TEXT PRIMARY KEY,
+                    plan_id TEXT NOT NULL,
+                    issue_request_id TEXT NOT NULL UNIQUE,
+                    point_record TEXT NOT NULL,
+                    pin TEXT NOT NULL
+                )
+            ''')
+            connection.execute('''
+                CREATE TABLE IF NOT EXISTS guide_returns (
+                    return_request_id TEXT PRIMARY KEY,
+                    plan_id TEXT NOT NULL,
+                    slip_id TEXT NOT NULL UNIQUE,
+                    receipt TEXT NOT NULL
+                )
+            ''')
+            connection.execute('''
+                CREATE TABLE IF NOT EXISTS guide_swaps (
+                    swap_request_id TEXT PRIMARY KEY,
+                    plan_id TEXT NOT NULL UNIQUE,
+                    result TEXT NOT NULL
+                )
+            ''')
 
 
 def start_scene_surface(connection, station_id, session_id):

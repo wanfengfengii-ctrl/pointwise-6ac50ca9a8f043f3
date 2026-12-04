@@ -10,6 +10,15 @@ from observations.catalog import ObservationCatalog
 from observations.ingest import ingest
 from release.approval import approve, get_approval
 from release.change import change
+from release.guide import (
+    get_plan_progress as get_guide_plan,
+    get_slip,
+    install_plan as install_guide_plan,
+    parse_plan_action,
+    reconcile_plan as reconcile_guide_plan,
+    register_plan,
+    issue_slip,
+)
 from release.lookup import lookup
 from release.storage import ReleaseStore
 from session.coordination import coordinate_close
@@ -51,6 +60,12 @@ class ReleaseHandler(JsonHandler):
     def _get(self, path):
         store = self.server.store
         board = self.server.board
+        slip_request_id = resource_key(path, '/guide-slips')
+        if slip_request_id is not None:
+            return get_slip(store, slip_request_id)
+        guide_plan_id = resource_key(path, '/guide-plans')
+        if guide_plan_id is not None:
+            return get_guide_plan(store, guide_plan_id)
         for public, internal in (('/stations', '/internal/stations'), ('/handovers', '/internal/handovers')):
             key = resource_key(path, public)
             if key is not None:
@@ -73,6 +88,16 @@ class ReleaseHandler(JsonHandler):
     def _post(self, path, body):
         store = self.server.store
         board = self.server.board
+        if path == '/guide-plans':
+            return register_plan(store, board, body)
+        if path == '/guide-slips':
+            return issue_slip(store, body)
+        plan_action = parse_plan_action(path)
+        if plan_action is not None:
+            plan_id, action = plan_action
+            if action == 'install':
+                return install_guide_plan(store, board, plan_id)
+            return reconcile_guide_plan(store, board, plan_id)
         if path == '/observations':
             return ingest(store, identifier(body.get('observation_id')), body.get('points')).to_record()
         if path == '/drafts':

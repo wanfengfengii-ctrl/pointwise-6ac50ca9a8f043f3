@@ -5,6 +5,14 @@ from urllib.parse import quote, unquote, urlsplit
 
 from board.activation import activate, get_first_receipt
 from board.display import display
+from board.guide import (
+    get_plan_progress as get_guide_plan,
+    get_return_receipt,
+    get_swap_result,
+    install_plan as install_guide_plan,
+    return_slip as return_guide_slip,
+    swap_plan as swap_guide_plan,
+)
 from board.markers import mark
 from board.storage import BoardStore, read_installed_base
 from session.closing import close_session
@@ -102,6 +110,15 @@ class BoardHandler(JsonHandler):
 
     def _get(self, path):
         store = self.server.store
+        guide_plan_id = resource_key(path, '/guide-plans')
+        if guide_plan_id is not None:
+            return get_guide_plan(store, guide_plan_id)
+        guide_return_id = resource_key(path, '/guide-returns')
+        if guide_return_id is not None:
+            return get_return_receipt(store, guide_return_id)
+        guide_swap_id = resource_key(path, '/guide-swaps')
+        if guide_swap_id is not None:
+            return get_swap_result(store, guide_swap_id)
         station_id = resource_key(path, '/internal/stations')
         if station_id is not None:
             return display(store, station_id).to_record()
@@ -132,6 +149,12 @@ class BoardHandler(JsonHandler):
 
     def _post(self, path, body):
         store = self.server.store
+        if path == '/guide-returns':
+            return return_guide_slip(store, body)
+        if path == '/guide-swaps':
+            return swap_guide_plan(store, body)
+        if path == '/internal/guide-install':
+            return install_guide_plan(store, body)
         if path == '/internal/open':
             return open_session(
                 store, identifier(body.get('session_id')), identifier(body.get('station_id')),

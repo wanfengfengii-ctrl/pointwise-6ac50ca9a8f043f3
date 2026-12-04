@@ -53,3 +53,28 @@ class ReleaseStore:
                     handover_id TEXT NOT NULL
                 )
             ''')
+            connection.execute('''
+                CREATE TABLE IF NOT EXISTS guide_plans (
+                    plan_id TEXT PRIMARY KEY,
+                    session_id TEXT NOT NULL,
+                    current_request_id TEXT NOT NULL,
+                    target_approval_id TEXT NOT NULL,
+                    install_confirmed INTEGER NOT NULL DEFAULT 0 CHECK (install_confirmed IN (0, 1)),
+                    reconciled_swap TEXT
+                )
+            ''')
+            connection.execute('''
+                CREATE TABLE IF NOT EXISTS guide_slips (
+                    issue_request_id TEXT PRIMARY KEY,
+                    plan_id TEXT NOT NULL,
+                    slip_id TEXT NOT NULL UNIQUE,
+                    point_id TEXT NOT NULL,
+                    point_record TEXT NOT NULL,
+                    pin TEXT NOT NULL,
+                    basis_approval_id TEXT NOT NULL
+                )
+            ''')
+            connection.execute('''
+                CREATE INDEX IF NOT EXISTS guide_slips_by_plan
+                ON guide_slips (plan_id)
+            ''')

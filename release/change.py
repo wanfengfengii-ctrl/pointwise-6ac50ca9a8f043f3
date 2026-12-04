@@ -17,6 +17,11 @@ def admit_change(store, board, request_id, station_id, approval_id):
         approval = get_approval(connection, approval_id)
         binding = board.request('GET', resource_path('/internal/active', station_id))
         session_id = binding['session_id']
+        registered = connection.execute(
+            'SELECT 1 FROM guide_plans WHERE session_id = ?', (session_id,)
+        ).fetchone()
+        if registered is not None:
+            raise Conflict('session has a registered guide plan; the change entry only replays existing receipts')
         closing = connection.execute(
             'SELECT 1 FROM close_intents WHERE session_id = ?', (session_id,)
         ).fetchone()
