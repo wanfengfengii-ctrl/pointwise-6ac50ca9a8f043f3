@@ -1,0 +1,13 @@
+{
+  "observation_id": "night",
+  "points": [
+    {"point_id": "a-near", "row": 1, "column": 1, "source": "guide A2"},
+    {"point_id": "a", "row": 0, "column": 0, "source": "guide A"},
+    {"point_id": "b", "row": 0, "column": 2, "source": "guide B"},
+    {"point_id": "c", "row": 0, "column": 4, "source": "guide C"},
+    {"point_id": "row-in", "row": 4, "column": 3, "source": "field note R4"},
+    {"point_id": "row-out", "row": 5, "column": 3, "source": "field note R5"},
+    {"point_id": "col-in", "row": 3, "column": 4, "source": "field note C4"},
+    {"point_id": "col-out", "row": 3, "column": 5, "source": "field note C5"}
+  ]
+}

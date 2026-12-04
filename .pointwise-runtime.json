@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "kind": "api",
+  "setup": [],
+  "start": ["python3", "-B", "start_project.py", "--host", "${POINTWISE_HOST}", "--port", "${POINTWISE_PORT}"],
+  "readiness_path": "/observations/night%3A1",
+  "verify": ["python3", "-B", "check_project.py"],
+  "demo": ["python3", "-B", "guide_fixture.py"]
+}
